@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import "../js/Schema.js" as Schema
+import "../js/Displays.js" as Displays
 import "../controls"
 
 // The Settings tab:
@@ -17,6 +19,7 @@ Item {
     readonly property int group: ui ? Math.max(0, Math.min(Schema.groups.length, ui.settingsGroup)) : 0
     readonly property string filter: searchBox.text
     property bool confirmReset: false
+    readonly property var displayChoices: Displays.choices(Quickshell.screens, val("display"))
 
     readonly property bool searching: filter.trim() !== ""
     readonly property bool onAbout: group === Schema.groups.length && !searching
@@ -343,10 +346,12 @@ Item {
                                 settingKey: modelData.item.key
                                 label: modelData.item.label
                                 hint: root.hintOf(modelData.item)
-                                kind: modelData.item.kind
+                                // Output names are stored as strings so disconnecting one
+                                // never discards the preference, but chosen from live outputs.
+                                kind: modelData.item.key === "display" ? "enum" : modelData.item.kind
                                 control: modelData.item.control || ""
-                                options: modelData.item.options || []
-                                labels: modelData.item.labels || ({})
+                                options: modelData.item.key === "display" ? root.displayChoices.options : (modelData.item.options || [])
+                                labels: modelData.item.key === "display" ? root.displayChoices.labels : (modelData.item.labels || ({}))
                                 presets: modelData.item.presets || []
                                 maxLength: modelData.item.maxLength !== undefined ? modelData.item.maxLength : 2048
                                 min: modelData.item.min !== undefined ? modelData.item.min : 0
