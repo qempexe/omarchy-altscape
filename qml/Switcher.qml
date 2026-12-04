@@ -4,10 +4,11 @@ import Quickshell
 import Quickshell.Wayland
 import qs.Commons
 import "js/Effects.js" as Fx
+import "js/Displays.js" as Displays
 import "core"
 import "switcher"
 
-// the alt+tab overlay, full screen on the focused monitor.
+// the alt+tab overlay, full screen on the preferred or focused monitor.
 //
 // open(payload) gets called on every summon, also while open:
 //   next / prev  alt(+shift)+tab: open, or step if already open
@@ -167,8 +168,7 @@ Item {
         const name = root.svc ? root.svc.info.focusedMonitor : ""
         let list = []
         try { list = Quickshell.screens } catch (e) { list = [] }
-        for (let i = 0; i < list.length; i++) if (list[i] && list[i].name === name) return list[i]
-        return null
+        return Displays.pick(list, root.cfg ? root.cfg.display : "", name)
     }
 
     NumberAnimation {

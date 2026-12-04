@@ -33,6 +33,8 @@ var groups = [
   {
     title: "Switcher",
     items: [
+      { key: "display", label: "Display", kind: "string", fallback: "", control: "chips", maxLength: 256,
+        hint: "Where the switcher appears. A disconnected display falls back to the focused monitor until it reconnects; this does not change which windows are listed." },
       { key: "scope", label: "Show windows from", kind: "enum", fallback: "all", control: "tiles",
         options: ["all", "others", "monitor", "workspace"],
         labels: { all: "All workspaces", others: "Other workspaces", monitor: "This monitor", workspace: "This workspace" },
