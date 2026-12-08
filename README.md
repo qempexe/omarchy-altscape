@@ -144,6 +144,7 @@ put it back, and **Reset all** in the header puts back everything but the layout
 | | Order | By workspace | or Most recent first |
 | | Shortcut | Alt + Tab | or Super + Tab, or Off |
 | | Switch on release | on | off keeps it open until you press Enter |
+| | Mouse | Hover selects | or Click only: hovering leaves the selection alone, a click still switches |
 | | Scratchpads, Empty workspaces | off | |
 | Previews | Window previews | Live | or Snapshot, or Icons only |
 | | Preview size | 300 | 120 to 520 pixels wide |
