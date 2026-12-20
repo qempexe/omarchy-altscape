@@ -7,7 +7,22 @@ function norm(addr) {
   return String(addr || "").toLowerCase().replace(/^0x/, "");
 }
 
+// Hyprland 0.57 gives an id only to numbered workspaces; a named or special one
+// has its address (and a type) instead. Those get a steady negative id from the
+// address, as Hyprland itself gave them before.
+function wsId(ws) {
+  if (!ws) return 0;
+  if (ws.id !== undefined && ws.id !== null && isFinite(Number(ws.id))) return Number(ws.id);
+  const key = String(ws.address || ws.name || "");
+  if (key === "") return 0;
+  let h = 5381;
+  for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0;
+  return -(1 + (h % 1000000000));
+}
+
 function isSpecial(ws) {
+  if (ws.type === "special") return true;
+  if (ws.type === "normal") return false;
   return Number(ws.id) < 0 || String(ws.name || "").indexOf("special") === 0;
 }
 
@@ -21,9 +36,9 @@ function monitorBox(m) {
   return { x: Number(m.x) || 0, y: Number(m.y) || 0, w: Math.max(1, w), h: Math.max(1, h) };
 }
 
-function wsLabel(id, name) {
+function wsLabel(id, name, special) {
   const n = String(name || "");
-  if (Number(id) < 0) return "Scratchpad" + (n.indexOf("special:") === 0 && n.length > 8 ? " " + n.slice(8) : "");
+  if (special === undefined ? Number(id) < 0 : special) return "Scratchpad" + (n.indexOf("special:") === 0 && n.length > 8 ? " " + n.slice(8) : "");
   if (n === "" || n === String(id)) return "Workspace " + id;
   return n;
 }
@@ -41,7 +56,7 @@ function parseSnapshot(snap) {
 
   const wsList = Array.isArray(snap.workspaces) ? snap.workspaces : [];
   const wsInfo = {};
-  for (let j = 0; j < wsList.length; j++) wsInfo[wsList[j].id] = wsList[j];
+  for (let j = 0; j < wsList.length; j++) wsInfo[wsId(wsList[j])] = wsList[j];
 
   const out = [];
   const clients = Array.isArray(snap.clients) ? snap.clients : [];
@@ -49,7 +64,8 @@ function parseSnapshot(snap) {
     const c = clients[k];
     if (!c || c.mapped === false || !c.address) continue;
     const ws = c.workspace || { id: 0, name: "" };
-    if (Number(ws.id) === 0 && String(ws.name || "") === "") continue;   // not on any workspace yet
+    const wid = wsId(ws), wspecial = isSpecial(ws);
+    if (wid === 0 && String(ws.name || "") === "") continue;   // not on any workspace yet
     const mon = monById[c.monitor] || focusedMon || { x: 0, y: 0, width: 1920, height: 1080, scale: 1, transform: 0, name: "" };
     const box = monitorBox(mon);
     const at = Array.isArray(c.at) ? c.at : [0, 0];
@@ -60,10 +76,10 @@ function parseSnapshot(snap) {
       key: norm(c.address),
       title: String(c.title || c.initialTitle || cls || "Window"),
       cls: cls,
-      ws: Number(ws.id),
+      ws: wid,
       wsName: String(ws.name || ""),
-      wsLabel: wsLabel(ws.id, ws.name),
-      special: isSpecial(ws),
+      wsLabel: wsLabel(wid, ws.name, wspecial),
+      special: wspecial,
       monitor: String(mon.name || ""),
       focusId: Number(c.focusHistoryID) >= 0 ? Number(c.focusHistoryID) : 999,
       floating: c.floating === true,
@@ -82,19 +98,20 @@ function parseSnapshot(snap) {
     let wm = null;
     for (let q = 0; q < mons.length; q++) if (mons[q].name === wi.monitor) wm = mons[q];
     const b = monitorBox(wm || focusedMon || { width: 1920, height: 1080 });
-    workspaces.push({ id: Number(wi.id), name: String(wi.name || ""), label: wsLabel(wi.id, wi.name),
-                      monitor: String(wi.monitor || ""), special: isSpecial(wi), aspect: b.w / b.h });
+    const sp = isSpecial(wi);
+    workspaces.push({ id: wsId(wi), name: String(wi.name || ""), label: wsLabel(wsId(wi), wi.name, sp),
+                      monitor: String(wi.monitor || ""), special: sp, aspect: b.w / b.h });
   }
 
   const activeByMonitor = {};
   for (let a = 0; a < mons.length; a++)
-    if (mons[a].activeWorkspace) activeByMonitor[mons[a].name] = Number(mons[a].activeWorkspace.id);
+    if (mons[a].activeWorkspace) activeByMonitor[mons[a].name] = wsId(mons[a].activeWorkspace);
 
   return {
     windows: out,
     workspaces: workspaces,
     focusedMonitor: focusedMon ? String(focusedMon.name || "") : "",
-    activeWorkspace: focusedMon && focusedMon.activeWorkspace ? Number(focusedMon.activeWorkspace.id) : 1,
+    activeWorkspace: focusedMon && focusedMon.activeWorkspace ? wsId(focusedMon.activeWorkspace) : 1,
     activeByMonitor: activeByMonitor
   };
 }
