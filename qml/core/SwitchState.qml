@@ -17,7 +17,8 @@ Item {
     // its rows on screen, [[{ i, x }, ...], ...], so Up/Down lands right above/below
     property var navRows: []
     // carousel/ring/stack move the selection to a fixed spot, so hover-select
-    // would slide windows out from under the mouse. they turn this off
+    // would slide windows out from under the mouse. they turn this off.
+    // the user's own choice is cfg.mouseSelect, read in point()
     property bool hoverSelects: true
     // selection came from the mouse: don't scroll lists for it
     property bool pointed: false
@@ -88,7 +89,7 @@ Item {
                                      || Math.abs(position.y - pointerPosition.y) > 0.5)
         if (!pointerKnown || moved) pointerPosition = position
         pointerKnown = true
-        if (!moved || items.length === 0 || !hoverSelects) return
+        if (!moved || items.length === 0 || !hoverSelects || cfg.mouseSelect === "click") return
         pointed = true
         selected = Math.max(0, Math.min(items.length - 1, i))
         userMoved = true

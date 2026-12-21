@@ -50,6 +50,7 @@ Item {
             tile.x = 50
             tile.visible = true
             sw.hoverSelects = true
+            service.cfg = { mode: "strip", scope: "all", order: "recent", showSpecial: false }
             sw.start("next")
             activated.clear()
             compare(sw.selected, 1)
@@ -128,6 +129,23 @@ Item {
             compare(sw.userMoved, false)
             mouseMove(scene, 120, 100)
             tryCompare(sw, "selected", 2)
+        }
+
+        function test_clickOnlyIgnoresHover() {
+            service.cfg = { mode: "strip", scope: "all", order: "recent", showSpecial: false,
+                            mouseSelect: "click" }
+            sw.point(2, Qt.point(100, 100))
+            sw.point(2, Qt.point(110, 100))
+            compare(sw.selected, 1)
+            compare(sw.pointed, false)
+            compare(sw.userMoved, false)
+            mouseMove(scene, 100, 100)
+            mouseMove(scene, 130, 120)
+            wait(60)
+            compare(sw.selected, 1)
+            mouseClick(area, 50, 50)
+            compare(activated.count, 1)
+            compare(activated.signalArguments[0][0], "0xc")
         }
 
         function test_clickStillActivatesImmediately() {
