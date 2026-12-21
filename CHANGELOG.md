@@ -4,6 +4,14 @@ All notable changes to Altscape. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-20
+
+### Fixed
+
+- Works with Omarchy 4.6 and Hyprland 0.57: windows on a scratchpad or on a named
+  workspace are grouped and labelled right again, instead of all landing together, and
+  a window on no workspace yet no longer shows up as "Workspace undefined".
+
 ## [1.2.0] - 2026-11-07
 
 ### Added
@@ -101,6 +109,7 @@ All notable changes to Altscape. The format follows
   colors that follow the theme.
 - A bar panel to pick the layout and tune every setting, and a managed Alt+Tab bind.
 
+[1.2.1]: https://github.com/qempexe/omarchy-altscape/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/qempexe/omarchy-altscape/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/qempexe/omarchy-altscape/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/qempexe/omarchy-altscape/compare/v1.0.2...v1.1.0
