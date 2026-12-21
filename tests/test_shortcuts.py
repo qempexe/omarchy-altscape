@@ -123,6 +123,35 @@ class Shortcuts(unittest.TestCase):
     def setUp(self):
         self.ipc("reset", "true")
 
+    def test_preferred_display(self):
+        screens = json.loads(self.ipc("displayState").stdout)["screens"]
+        if len(screens) < 2:
+            self.skipTest("At least two connected outputs are required")
+        preferred, focused = screens[:2]
+        self.ipc("display", preferred, focused)
+        self.ipc("open")
+        self.assertEqual(json.loads(self.ipc("displayState").stdout)["target"], preferred)
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            layers = json.loads(subprocess.check_output(["hyprctl", "-j", "layers"], text=True))
+            overlays = layers.get(preferred, {}).get("levels", {}).get("3", [])
+            if any(layer.get("namespace") == "altscape" for layer in overlays):
+                break
+            time.sleep(.02)
+        else:
+            self.fail(f"Altscape overlay did not appear on {preferred}")
+
+    def test_display_fallback(self):
+        screens = json.loads(self.ipc("displayState").stdout)["screens"]
+        if not screens:
+            self.skipTest("A connected output is required")
+        for preferred in ("", "altscape-test-disconnected"):
+            with self.subTest(preferred=preferred):
+                self.ipc("reset", "true")
+                self.ipc("display", preferred, screens[0])
+                self.ipc("open")
+                self.assertEqual(json.loads(self.ipc("displayState").stdout)["target"], screens[0])
+
     def test_fast_tap(self):
         self.send("next", "release")
         self.assertEqual(self.state(), dict(opened=False, selected=1, count=1, focused="0xb"))

@@ -140,7 +140,8 @@ put it back, and **Reset all** in the header puts back everything but the layout
 
 | Tab | Setting | Default | |
 | --- | --- | --- | --- |
-| Switcher | Show windows from | All workspaces | or Other workspaces, This monitor, This workspace |
+| Switcher | Display | Focused monitor | or a specific output; falls back to the focused monitor while disconnected |
+| | Show windows from | All workspaces | or Other workspaces, This monitor, This workspace |
 | | Order | By workspace | or Most recent first |
 | | Shortcut | Alt + Tab | or Super + Tab, or Off |
 | | Switch on release | on | off keeps it open until you press Enter |

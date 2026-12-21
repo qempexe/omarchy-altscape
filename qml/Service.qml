@@ -442,6 +442,7 @@ Item {
             return JSON.stringify({
                 windows: root.windowCount,
                 mode: root.cfg.mode,
+                display: root.cfg.display,
                 scope: root.cfg.scope,
                 shortcut: root.cfg.shortcut,
                 binds: root.bindStatus

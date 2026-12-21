@@ -21,6 +21,10 @@ Selection-refresh tests keep the highlighted window through focus-history
 changes while the switcher is open, including before any explicit navigation.
 No running Hyprland session is required.
 
+Display tests cover the default, a preferred output, disconnect/reconnect fallback,
+remembering the preference through settings serialization, the available display
+choices, and keeping window scope independent of overlay placement.
+
 Check managed binding upgrades for Alt and Super, in Lua and classic configs:
 
 ```sh
@@ -38,7 +42,8 @@ These tests use the real shortcut component and switcher with three dummy
 windows. They check rapid taps (including 50 consecutive taps), held cycling,
 reverse cycling, modifier release after other keys, animated closing, both
 modifier/Tab release orders, duplicate releases, manual opening and disabling
-switch on release. No application window is focused or closed, but the test
+switch on release. They also check preferred-display placement against Hyprland's
+layer list (with two outputs) and focused-monitor fallback. No application window is focused or closed, but the test
 overlay briefly appears. F33–F35 must be unused. The release-order cases also
 use Ctrl+Tab and Control_L when those bindings are unused; otherwise those cases
 are skipped. The tests temporarily enable `input:resolve_binds_by_sym` for
