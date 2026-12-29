@@ -44,8 +44,10 @@ class Bindings(unittest.TestCase):
             if suffix == "lua":
                 self.assertIn(f'hl.dsp.global("{PLUGIN}:next")', generated)
                 self.assertIn(f'hl.dsp.global("{PLUGIN}:prev")', generated)
-                for side in ("L", "R"):
-                    self.assertIn(f'{modifier} + {modifier}_{side}', generated)
+                keysyms = {"alt": ("0xffe9", "0xffea"), "super": ("0xffeb", "0xffec")}[shortcut]
+                for keysym in keysyms:
+                    self.assertIn(f'o.bind("{modifier} + {keysym}", "Altscape: switch on release", '
+                                  f'hl.dsp.global("{PLUGIN}:release")', generated)
                 self.assertEqual(generated.count("release = true, transparent = true, ignore_mods = true, non_consuming = true"), 2)
                 self.assertIn('hl.layer_rule({ match = { namespace = "^altscape$" }, no_anim = true, animation = "none" })', generated)
             else:

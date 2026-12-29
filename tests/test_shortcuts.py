@@ -43,13 +43,13 @@ class Shortcuts(unittest.TestCase):
             cls.addClassCleanup(subprocess.run,
                                 ["hyprctl", "eval", f'hl.unbind("{key}")'],
                                 capture_output=True, check=True)
-        # Exercise real modifier/Tab key-up ordering as well as action events.
+        # Match the generated bindings by XKB keysym (0xffe3 is Control_L).
         cls.real_modifier = not any(
             not b.get("submap") and ((b.get("modmask") in (4, 5) and b.get("key", "").upper() == "TAB")
-            or b.get("key", "").upper() == "CONTROL_L") for b in binds)
+            or b.get("key", "").lower() in ("control_l", "0xffe3")) for b in binds)
         if cls.real_modifier:
             for key, action in (("CTRL + TAB", "next"), ("CTRL + SHIFT + TAB", "prev"),
-                                ("CTRL + CONTROL_L", "release")):
+                                ("CTRL + 0xffe3", "release")):
                 options = "release = true, transparent = true, ignore_mods = true, non_consuming = true" if action == "release" else ""
                 subprocess.run(["hyprctl", "eval",
                                 f'hl.bind("{key}", hl.dsp.global("{cls.appid}:{action}"), {{{options}}})'],
@@ -148,7 +148,15 @@ class Shortcuts(unittest.TestCase):
                         keys += ["-p", "Tab", "-p", "Control_L", "-m", "ctrl"]
                     self.send_keys(*keys)
                     self.assert_hidden()
-                    self.assertEqual(self.state()["count"], 1)
+                    self.assertEqual(self.state(), dict(opened=False, selected=1, count=1, focused="0xb"))
+
+    def test_reverse_tap_with_modifier_released_first(self):
+        if not self.real_modifier:
+            self.skipTest("Ctrl+Shift+Tab and Ctrl release bindings must be unused")
+        self.send_keys("-M", "ctrl", "-P", "Control_L", "-M", "shift", "-P", "Tab",
+                       "-p", "Control_L", "-m", "ctrl", "-p", "Tab", "-m", "shift")
+        self.assert_hidden()
+        self.assertEqual(self.state(), dict(opened=False, selected=2, count=1, focused="0xc"))
 
     def test_hold_and_cycle(self):
         self.send("next")

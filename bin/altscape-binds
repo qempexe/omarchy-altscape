@@ -80,12 +80,22 @@ keys_for() { # shortcut -> "MOD"
   case "$1" in alt) echo "ALT" ;; super) echo "SUPER" ;; *) echo "" ;; esac
 }
 
+# XKB keysyms keep layout mappings and bypass Hyprland 0.57.2's sided-modifier
+# matching, which drops the modifier release while another key is held.
+release_keys_for() {
+  case "$1" in
+    alt) echo "0xffe9 0xffea" ;;   # Alt_L, Alt_R
+    super) echo "0xffeb 0xffec" ;; # Super_L, Super_R
+  esac
+}
+
 # the lua block, skipped once the plugin folder is gone
 lua_block() { # shortcut
-  local mod; mod="$(keys_for "$1")"
+  local mod left right; mod="$(keys_for "$1")"
   echo "$BEGIN_LUA"
   echo "-- Window switcher keybind, managed by Altscape (change it in its settings)."
   if [[ -n "$mod" ]]; then
+    read -r left right <<< "$(release_keys_for "$1")"
     local manifest; manifest="$(lua_str "$PLUGIN_DIR/manifest.json")" || { echo "$END_LUA"; return; }
     echo "do"
     echo "local altscape_manifest = io.open($manifest, \"r\")"
@@ -96,9 +106,9 @@ lua_block() { # shortcut
     echo "  o.bind(\"$mod + TAB\", \"Altscape: next window\", hl.dsp.global(\"$PLUGIN_ID:next\"))"
     echo "  o.bind(\"$mod + SHIFT + TAB\", \"Altscape: previous window\", hl.dsp.global(\"$PLUGIN_ID:prev\"))"
     echo "  -- Letting go of the modifier picks the selected window."
-    echo "  -- Keep release active after Tab/Shift and let apps receive the modifier."
-    echo "  o.bind(\"$mod + ${mod}_L\", \"Altscape: switch on release\", hl.dsp.global(\"$PLUGIN_ID:release\"), { release = true, transparent = true, ignore_mods = true, non_consuming = true })"
-    echo "  o.bind(\"$mod + ${mod}_R\", \"Altscape: switch on release\", hl.dsp.global(\"$PLUGIN_ID:release\"), { release = true, transparent = true, ignore_mods = true, non_consuming = true })"
+    echo "  -- Use XKB keysyms so Hyprland 0.57.2 also delivers release while Tab is held."
+    echo "  o.bind(\"$mod + $left\", \"Altscape: switch on release\", hl.dsp.global(\"$PLUGIN_ID:release\"), { release = true, transparent = true, ignore_mods = true, non_consuming = true })"
+    echo "  o.bind(\"$mod + $right\", \"Altscape: switch on release\", hl.dsp.global(\"$PLUGIN_ID:release\"), { release = true, transparent = true, ignore_mods = true, non_consuming = true })"
     echo "  -- Opens the settings (again to close)."
     echo "  o.bind(\"SUPER + ALT + SHIFT + S\", \"Altscape settings\", \"omarchy-shell $PLUGIN_ID settings\")"
     echo "  -- The switcher plays its own opening and closing effects: no compositor"
