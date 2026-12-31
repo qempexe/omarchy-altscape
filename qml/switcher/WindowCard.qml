@@ -109,9 +109,10 @@ Item {
 
         Item {
             id: shot
-            // the window at its own shape, inside the frame
-            width: card.uniform ? Math.round(Math.min(parent.width, parent.height * card.ar)) : parent.width
-            height: card.uniform ? Math.round(Math.min(parent.height, parent.width / card.ar)) : parent.height
+            readonly property bool cover: card.sw.cfg.previewFit === "cover"
+            readonly property bool inset: card.uniform && !cover
+            width: inset ? Math.round(Math.min(parent.width, parent.height * card.ar)) : parent.width
+            height: inset ? Math.round(Math.min(parent.height, parent.width / card.ar)) : parent.height
             anchors.centerIn: parent
 
             readonly property bool wantShot: card.showPreview && card.sw.cfg.previews !== "off"
@@ -124,6 +125,7 @@ Item {
                 active: shot.wantShot
                 sourceComponent: Component {
                     SmoothShot {
+                        cover: shot.cover
                         captureSource: card.item ? card.item.toplevel : null
                         live: card.sw.cfg.previews === "live" && card.sw.active
                     }
