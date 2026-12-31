@@ -150,7 +150,7 @@ Item {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: Math.max(4, Math.round(parent.height * 0.04))
-            size: Math.max(14, Math.min(card.iconSize * 0.6, parent.height * 0.22))
+            size: Math.max(0, Math.min(card.iconSize, Math.min(parent.width, parent.height) - 2 * anchors.margins))
             source: card.item ? card.item.icon : ""
             name: card.item ? card.item.cls : ""
         }
