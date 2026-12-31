@@ -12,6 +12,7 @@ Item {
     id: root
 
     property var captureSource: null
+    property bool cover: false
     property bool live: false
     // Cap the off-screen texture so a huge window can't eat video memory.
     property int maxTextureSide: 2560
@@ -21,9 +22,9 @@ Item {
     readonly property real nativeW: view.hasContent && view.sourceSize.width > 0 ? view.sourceSize.width : Math.max(1, width)
     readonly property real nativeH: view.hasContent && view.sourceSize.height > 0 ? view.sourceSize.height : Math.max(1, height)
     readonly property real capScale: Math.min(1, maxTextureSide / Math.max(nativeW, nativeH))
-    // Never render below the size it is shown at.
-    readonly property int texW: Math.max(Math.ceil(width), Math.round(nativeW * capScale))
-    readonly property int texH: Math.max(Math.ceil(height), Math.round(nativeH * capScale))
+    // Keep the full capture proportional when only part of it is visible.
+    readonly property int texW: cover ? Math.ceil(nativeW * capScale) : Math.max(Math.ceil(width), Math.round(nativeW * capScale))
+    readonly property int texH: cover ? Math.ceil(nativeH * capScale) : Math.max(Math.ceil(height), Math.round(nativeH * capScale))
 
     ScreencopyView {
         id: view
@@ -33,8 +34,9 @@ Item {
         live: root.live
     }
 
-    ShaderEffectSource {
-        anchors.fill: parent
+    PreviewTexture {
+        cover: root.cover
+        aspect: root.nativeW / root.nativeH
         sourceItem: view
         hideSource: true
         textureSize: Qt.size(root.texW, root.texH)

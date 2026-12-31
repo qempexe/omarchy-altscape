@@ -146,6 +146,7 @@ put it back, and **Reset all** in the header puts back everything but the layout
 | | Switch on release | on | off keeps it open until you press Enter |
 | | Scratchpads, Empty workspaces | off | |
 | Previews | Window previews | Live | or Snapshot, or Icons only |
+| | Preview fit | Contain | Cover fills the frame without stretching, cropping the bottom or both sides. Most visible in Compact or with Same size for every window enabled. |
 | | Preview size | 300 | 120 to 520 pixels wide |
 | | Space between windows | 12 | 0 to 48 pixels |
 | | Same size for every window | off | each preview at its window's own shape |
